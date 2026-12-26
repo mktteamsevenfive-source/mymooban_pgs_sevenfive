@@ -6,8 +6,8 @@ Set repository Actions secrets PGS_USER and PGS_PASSWORD for this test.
 For writes, enable the Sheets API, share the target spreadsheet with a dedicated service account as Editor,
 and set GOOGLE_CREDENTIALS (service account JSON) and SHEET_ID as Actions secrets.
 Stop the Apps Script triggers before testing with write checked.
-GitHub Actions schedules an hourly sync at minute 44 Bangkok time.
-Set the repository variable ENABLE_CRON to true to allow scheduled writes. Delete it to pause. Keep the old cron-job.org trigger disabled.
+cron-job.org dispatches sync.yml on main at minute 44 each hour in Bangkok with write enabled.
+Pause or resume the [MKT] job in cron-job.org. Keep the previous account trigger disabled.
 Only trusted maintainers should have write access.
 
 The job reads today and yesterday in Bangkok, matches column AA, and retains older rows.

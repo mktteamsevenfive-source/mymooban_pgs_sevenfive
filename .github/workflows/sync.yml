@@ -1,8 +1,6 @@
 name: MyMooban sync
 on:
-  # Asia/Bangkok hourly at :44. Set ENABLE_CRON=true to run scheduled jobs.
-  schedule:
-    - cron: "44 * * * *"
+  # cron-job.org dispatches on main, Asia/Bangkok hourly at :44.
   workflow_dispatch:
     inputs:
       write:
@@ -16,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_CRON == 'true')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -29,10 +27,16 @@ jobs:
       - run: |
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - run: python sync.py
+      - name: Sync checkpoints
+        run: |
+          if ! python sync.py >/dev/null 2>&1; then
+            echo "::error::Sync failed. Check credentials, source availability and destination access."
+            exit 1
+          fi
+          echo "Sync command completed."
         env:
           PGS_USER: ${{ secrets.PGS_USER }}
           PGS_PASSWORD: ${{ secrets.PGS_PASSWORD }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-          WRITE_SHEET: ${{ github.event_name == 'schedule' || inputs.write }}
+          WRITE_SHEET: ${{ inputs.write }}
