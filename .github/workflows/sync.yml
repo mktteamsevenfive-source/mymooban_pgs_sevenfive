@@ -1,5 +1,8 @@
 name: MyMooban sync
 on:
+  # Asia/Bangkok hourly at :44. Set ENABLE_CRON=true to run scheduled jobs.
+  schedule:
+    - cron: "44 * * * *"
   workflow_dispatch:
     inputs:
       write:
@@ -13,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_CRON == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -32,4 +35,4 @@ jobs:
           PGS_PASSWORD: ${{ secrets.PGS_PASSWORD }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-          WRITE_SHEET: ${{ inputs.write }}
+          WRITE_SHEET: ${{ github.event_name == 'schedule' || inputs.write }}

@@ -1,13 +1,13 @@
 # mymooban_pgs_sevenfive
 
-Run **Actions ? MyMooban sync ? Run workflow** on main with write unchecked for a read-only test.
+Run **Actions -> MyMooban sync -> Run workflow** on main with write unchecked for a read-only test.
 Set repository Actions secrets PGS_USER and PGS_PASSWORD for this test.
 
 For writes, enable the Sheets API, share the target spreadsheet with a dedicated service account as Editor,
 and set GOOGLE_CREDENTIALS (service account JSON) and SHEET_ID as Actions secrets.
 Stop the Apps Script triggers before testing with write checked.
-The hourly scheduler is cron-job.org, job Sync MyMooban PGS Sevenfive, at minute 44 Bangkok time.
-Pause this job to stop automatic writes. GitHub has no separate scheduled trigger.
+GitHub Actions schedules an hourly sync at minute 44 Bangkok time.
+Set the repository variable ENABLE_CRON to true to allow scheduled writes. Delete it to pause. Keep the old cron-job.org trigger disabled.
 Only trusted maintainers should have write access.
 
 The job reads today and yesterday in Bangkok, matches column AA, and retains older rows.
